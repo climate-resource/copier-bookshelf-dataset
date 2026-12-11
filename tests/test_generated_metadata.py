@@ -38,7 +38,7 @@ def test_generated_recipe_parses_and_round_trips_the_answers(
     assert recipe["volume"]["maintainers"] == [maintainer]
     assert recipe["defaults"]["title"] == feedstock.answers["dataset_name_human"]
     assert recipe["defaults"]["description"] == feedstock.answers["dataset_description"]
-    assert recipe["defaults"]["repository_url"] == feedstock.answers["project_url"]
+    assert "repository_url" not in recipe["defaults"]
     assert recipe["defaults"]["authors"] == [maintainer]
     assert recipe["build"]["notebook"] == "build.py"
 

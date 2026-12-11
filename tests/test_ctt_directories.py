@@ -135,7 +135,8 @@ def test_recorded_book_carries_the_resolved_discovery_metadata(
     book = recorded[feedstock.name]["book"]
 
     assert book["discovery"]["title"] == feedstock.answers["dataset_name_human"]
-    assert book["discovery"]["repository_url"] == feedstock.answers["project_url"]
+    # The recipe format reserves it for upstream's code, which the template cannot know.
+    assert book["discovery"].get("repository_url") is None
     assert book["discovery"]["publisher"] == "Climate Resource"
 
 
@@ -229,31 +230,15 @@ def test_the_caller_records_one_book_per_volume(
 
     # The shared `recorded` fixture already covers the first volume.
     (extra,) = (target for target in targets if target["volume"] != "multi-volume")
-    bundle = f"bundle/{extra['volume']}"
+    recipe = Path(extra["recipe"])
+    # With no VERSION, `make run` takes the recipe's first book.
     subprocess.run(
-        (
-            "uv",
-            "run",
-            "bookshelf",
-            "record",
-            "--force",
-            "--recipe",
-            extra["recipe"],
-            "--version",
-            extra["version"],
-            "--bundle",
-            bundle,
-        ),
+        ("make", "run", f"RECIPE={recipe}"),
         cwd=workspace,
         env=ENV,
         check=True,
     )
-    subprocess.run(
-        ("uv", "run", "bookshelf", "validate", bundle),
-        cwd=workspace,
-        env=ENV,
-        check=True,
-    )
+    bundle = f"bundle/{recipe.stem}/{extra['version']}"
     manifest = yaml.safe_load((workspace / bundle / "manifest.lock").read_text())
     assert manifest["book"]["volume"] == extra["volume"]
     assert manifest["book"]["version"] == extra["version"]
