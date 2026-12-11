@@ -61,6 +61,19 @@ lists the example feedstocks and explains how to use them.
 The [recipe format](https://github.com/climate-resource/bookshelf/blob/main/docs/explanation/recipe-format.md)
 documents every field a recipe can carry.
 
+## Creating a feedstock with an agent
+
+The `new-bookshelf-volume` skill grills you about a dataset until the recipe is decided,
+then scaffolds the feedstock and creates the volume, asking before each step that leaves your machine.
+Install it for Claude Code, Codex and other agents with:
+
+```bash
+npx skills add climate-resource/copier-bookshelf-dataset --skill new-bookshelf-volume -g
+```
+
+Then ask your agent to add a dataset to the Bookshelf.
+Agents working in this repository have it already.
+
 ## Working on a feedstock
 
 Install the virtual environment, then build one version of the dataset:
