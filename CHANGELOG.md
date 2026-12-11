@@ -21,6 +21,41 @@ from the examples given in that link.
 
 <!-- towncrier release notes start -->
 
+## copier-bookshelf-dataset v0.8.0 (2026-12-11)
+
+### Features
+
+- Added the `new-bookshelf-volume` agent skill, which grills you about a dataset, then scaffolds its feedstock and creates the volume. ([#100](https://github.com/climate-resource/copier-bookshelf-dataset/pull/100))
+
+### Improvements
+
+- Rendered feedstocks now pin Python 3.14 and support 3.13 onwards, following SPEC 0.
+  The reusable feedstock workflow and `record-bundle` action default to 3.14.
+
+  The rendered `renovate.json` now extends the shared Climate Resource Renovate preset.
+  Updates arrive on Monday mornings after a 3-day wait, with non-major updates grouped into one pull request.
+  Template releases still open their own `template-update` pull request as soon as they ship.
+  A feedstock with a hand-edited `renovate.json` should take the template's version when `copier update` conflicts. ([#77](https://github.com/climate-resource/copier-bookshelf-dataset/pull/77))
+- Added `RECIPE=bookshelf-<name>.yaml` to `make run` for building an extra volume, defaulted `VERSION` to the recipe's first book and switched to `--book`. Bundles now land under `bundle/<recipe>/<version>`. ([#101](https://github.com/climate-resource/copier-bookshelf-dataset/pull/101))
+- Generated feedstocks now require `bookshelf[publish]>=1.3,<2`. ([#102](https://github.com/climate-resource/copier-bookshelf-dataset/pull/102))
+
+### Bug Fixes
+
+- Generated feedstocks now keep `inputs/` byte for byte.
+  Pre-commit hooks skip it and `.gitattributes` turns off line-ending conversion, so snapshot digests stay valid. ([#85](https://github.com/climate-resource/copier-bookshelf-dataset/pull/85))
+- Stopped setting `repository_url` to the feedstock's own URL in the generated recipe, because the field names the upstream code. ([#101](https://github.com/climate-resource/copier-bookshelf-dataset/pull/101))
+
+### Improved Documentation
+
+- Generated feedstock READMEs now link to this repository for building and publishing instead of restating it.
+  The setup steps show the full `bookshelf volume create` command. ([#86](https://github.com/climate-resource/copier-bookshelf-dataset/pull/86))
+- Extended the `new-bookshelf-volume` skill to cover adding a volume to an existing feedstock, output credit, upstream file checks and the citation length limit. ([#101](https://github.com/climate-resource/copier-bookshelf-dataset/pull/101))
+
+### Trivial/Internal Changes
+
+- [#78](https://github.com/climate-resource/copier-bookshelf-dataset/pull/78), [#80](https://github.com/climate-resource/copier-bookshelf-dataset/pull/80)
+
+
 ## copier-bookshelf-dataset v0.7.0 (2026-10-15)
 
 ### Breaking Changes
