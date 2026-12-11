@@ -38,8 +38,11 @@ Generating the repository only needs `uv`.
 5. Create each volume once, named as in the recipe's `volume:`:
 
    ```bash
-   uv run bookshelf volume create $volume_name --licence CC-BY-4.0
+   uv run bookshelf volume create $volume_name --licence CC-BY-4.0 \
+     --description "..." --author "Upstream, A." --maintainer "Your Name"
    ```
+
+   `--author` and `--maintainer` repeat, and the licence cannot change afterwards.
 
    `bookshelf publish` will not create one, so a missing volume fails with `Series 'NAME' not found`.
 
@@ -53,6 +56,8 @@ Remove `inputs/` once the real data is fetched from elsewhere.
 The `extra_recipes` answer adds a recipe per extra volume.
 For example, `[second-volume]` adds `bookshelf-second-volume.yaml` alongside `bookshelf.yaml`,
 and CI records the books in both.
+The new recipe starts as a copy of the example, sharing `build.py`,
+so a volume with its own inputs replaces it and points `build.notebook` at a build file of its own.
 
 ### Worked examples
 
@@ -83,8 +88,10 @@ make virtual-environment
 make run VERSION=v0.1.0
 ```
 
-`VERSION` picks one entry from `books:` in the recipe.
-The result lands in `bundle/v0.1.0` and is validated, but not uploaded.
+`VERSION` picks one entry from `books:` in the recipe, and defaults to the first one.
+The result lands in `bundle/bookshelf/v0.1.0` and is validated, but not uploaded.
+`RECIPE` picks another volume's recipe, as in `make run RECIPE=bookshelf-second-volume.yaml`,
+whose books land under `bundle/bookshelf-second-volume/`.
 
 ## Publishing data
 

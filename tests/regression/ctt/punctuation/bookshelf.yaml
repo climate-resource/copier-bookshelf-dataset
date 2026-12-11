@@ -14,7 +14,6 @@ defaults:
   title: "NGFS \"Net Zero\" Scenarios"
   description: "Scenario data for O\u0027Brien\u0027s review: quoted, apostrophised and colonised."
   publisher: Climate Resource
-  repository_url: https://github.com/climate-resource/bookshelf-ngfs-scenarios
   visibility: public
   authors:
     - name: "Ren\u00e9e O\u0027Brien"
@@ -27,7 +26,7 @@ defaults:
 build:
   notebook: build.py
 
-# One entry per upstream version. `bookshelf record --version` picks one.
+# One entry per upstream version. `bookshelf record --book` picks one.
 books:
   - version: "v0.1.0"
     license: CC-BY-4.0

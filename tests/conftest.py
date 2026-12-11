@@ -18,9 +18,9 @@ ROOT = Path(__file__).parents[1]
 ACTION = ROOT / "actions" / "record-bundle"
 CTT_DIR = Path(__file__).parent / "regression" / "ctt"
 
-# The version the generated recipe declares, and the bundle directory it lands in.
+# The version the generated recipe declares, and the bundle directory `make run` puts it in.
 VERSION = "v0.1.0"
-BUNDLE = f"bundle/{VERSION}"
+BUNDLE = f"bundle/bookshelf/{VERSION}"
 
 COPIER = yaml.safe_load((ROOT / "copier.yaml").read_text())
 

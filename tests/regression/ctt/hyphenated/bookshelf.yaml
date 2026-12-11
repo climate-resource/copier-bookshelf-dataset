@@ -14,7 +14,6 @@ defaults:
   title: "PRIMAP-hist 2024"
   description: "Historical national emissions, hyphenated and numbered."
   publisher: Climate Resource
-  repository_url: https://github.com/climate-resource/bookshelf-primap-hist-2024
   visibility: public
   authors:
     - name: "Ada Lovelace"
@@ -27,7 +26,7 @@ defaults:
 build:
   notebook: build.py
 
-# One entry per upstream version. `bookshelf record --version` picks one.
+# One entry per upstream version. `bookshelf record --book` picks one.
 books:
   - version: "v0.1.0"
     license: CC-BY-4.0
