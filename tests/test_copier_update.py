@@ -190,17 +190,17 @@ def test_an_update_moves_the_sdk_range_and_keeps_every_other_answer(
 ) -> None:
     before = scaffold.answers()
     pyproject = scaffold.feedstock / "pyproject.toml"
-    assert "bookshelf[publish]>=1.0,<2" in pyproject.read_text()
+    assert "bookshelf[publish]>=1.3,<2" in pyproject.read_text()
 
     def widen(source: Path) -> None:
         path = source / "template" / "pyproject.toml.jinja"
-        path.write_text(path.read_text().replace(">=1.0,<2", ">=1.1,<2"))
+        path.write_text(path.read_text().replace(">=1.3,<2", ">=1.4,<2"))
 
     scaffold.release(widen)
 
     assert_updated(scaffold.update())
 
-    assert "bookshelf[publish]>=1.1,<2" in pyproject.read_text()
+    assert "bookshelf[publish]>=1.4,<2" in pyproject.read_text()
     after = scaffold.answers()
     assert {k: v for k, v in after.items() if k != "_commit"} == {
         k: v for k, v in before.items() if k != "_commit"
