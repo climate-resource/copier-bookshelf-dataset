@@ -5,7 +5,7 @@
 # A recipe is one volume and a bundle holds one book of it, so the two select what is recorded.
 # CI records every version of every recipe. Locally you pick one, by default the recipe's first book.
 RECIPE ?= bookshelf.yaml
-VERSION ?= $(shell sed -n 's/^  - version: "\(.*\)"$$/\1/p' $(RECIPE) | head -n 1)
+VERSION ?= $(shell sed -n 's/^  - version: "\([^"]*\)".*/\1/p' $(RECIPE) | head -n 1)
 BUNDLE := bundle/$(basename $(notdir $(RECIPE)))/$(VERSION)
 
 # A helper script to get short descriptions of each target in the Makefile
