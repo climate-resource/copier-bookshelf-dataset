@@ -81,7 +81,8 @@ A change sends the affected branches back to step 2.
 
 1. Scaffold.
    For a new repository, run `uvx copier copy` with the confirmed answers, then `make initial-setup`.
-   For an existing feedstock, run `copier update` there with the new `extra_recipes` answer.
+   For an existing feedstock, run `uvx copier update --defaults -d 'extra_recipes=[...]'` there.
+   The answer replaces the whole list, so it names the volumes already there as well as the new one.
 2. Write the recipe and the build file, and remove the example `inputs/`.
    Done when `make run VERSION=<first version>` validates a bundle holding exactly the outputs decided in step 2.
 3. Publish, asking the person before each step, because each one leaves the machine:
