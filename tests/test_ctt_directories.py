@@ -135,7 +135,7 @@ def test_recorded_book_carries_the_resolved_discovery_metadata(
     book = recorded[feedstock.name]["book"]
 
     assert book["discovery"]["title"] == feedstock.answers["dataset_name_human"]
-    # The recipe format reserves it for upstream's own code, which the template cannot know.
+    # The recipe format reserves it for upstream's code, which the template cannot know.
     assert book["discovery"].get("repository_url") is None
     assert book["discovery"]["publisher"] == "Climate Resource"
 
