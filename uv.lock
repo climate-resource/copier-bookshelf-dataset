@@ -64,7 +64,7 @@ wheels = [
 
 [[package]]
 name = "copier-bookshelf-dataset"
-version = "0.8.0"
+version = "0.8.1.dev1"
 source = { virtual = "." }
 
 [package.dev-dependencies]
