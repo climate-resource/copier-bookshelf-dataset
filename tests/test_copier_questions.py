@@ -162,7 +162,7 @@ def test_a_question_that_is_never_asked_still_takes_a_data_override(
     )
 
     assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
-    assert "bookshelf[publish]>=1.0,<2" in (destination / "pyproject.toml").read_text()
+    assert "bookshelf[publish]>=1.3,<2" in (destination / "pyproject.toml").read_text()
 
 
 @pytest.mark.slow
