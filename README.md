@@ -180,6 +180,8 @@ Two rules keep that true:
 - Generated callers pin the template ref that generated them, never `main`.
 
 Renovate carries a template release to every feedstock.
+The template and generated feedstocks extend the organisation's `renovate/common` preset.
+It keeps the shared update rules without requiring a GitHub Packages token for npm.
 Each feedstock's `renovate.json` enables the `copier` manager,
 which opens a `copier update` pull request when this template tags a release.
 CI on that pull request records every book, so a template change that breaks a feedstock fails there.

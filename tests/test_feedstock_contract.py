@@ -113,6 +113,15 @@ def renovate_reaches(config: dict[str, Any], manager: str, dep: str) -> bool:
     return enabled
 
 
+def test_renovate_uses_the_preset_without_npm_credentials(
+    feedstock: Feedstock,
+) -> None:
+    """The self-hosted runner has no Mend GitHub Packages secret."""
+    preset = ["local>climate-resource/.github//renovate/common"]
+    assert json.loads((ROOT / "renovate.json").read_text())["extends"] == preset
+    assert json.loads(feedstock.read("renovate.json"))["extends"] == preset
+
+
 def test_generated_renovate_config_leaves_the_copier_owned_pin_alone(
     feedstock: Feedstock,
 ) -> None:
