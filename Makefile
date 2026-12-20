@@ -29,9 +29,9 @@ checks:  ## run all the linting checks of the codebase
 ruff-fixes:  ## fix the code using ruff
     # format before and after checking so that the formatted stuff is checked and
     # the fixed stuff is formatted
-	uvx ruff@0.17.6 format
-	uvx ruff@0.17.6 check --fix
-	uvx ruff@0.17.6 format
+	uvx ruff@0.17.7 format
+	uvx ruff@0.17.7 check --fix
+	uvx ruff@0.17.7 format
 
 .PHONY: ctt
 ctt:  ## run ctt (copier-template-tester) to generate output from running this template with the config defined in `ctt.toml`
