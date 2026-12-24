@@ -1,4 +1,4 @@
-"""Derive a stable cache key from the input digests a recipe declares."""
+"""Derive a stable cache key from the input digests the recipes declare."""
 
 import hashlib
 import os
@@ -11,11 +11,12 @@ from pathlib import Path
 SHA256 = re.compile(r'^\s*sha256:\s*"?([0-9a-f]{64})"?\s*$')
 
 
-def declared_hashes(recipe_file: Path) -> list[str]:
-    """Return the unique canonical SHA256 digests a recipe declares, sorted."""
+def declared_hashes(*recipe_files: Path) -> list[str]:
+    """Return the unique canonical SHA256 digests the recipes declare, sorted."""
     return sorted(
         {
             match.group(1)
+            for recipe_file in recipe_files
             for line in recipe_file.read_text().splitlines()
             if (match := SHA256.match(line))
         }
@@ -24,7 +25,7 @@ def declared_hashes(recipe_file: Path) -> list[str]:
 
 def main() -> None:
     """Write cache key outputs for a GitHub Actions composite step."""
-    hashes = declared_hashes(Path(sys.argv[1]))
+    hashes = declared_hashes(*map(Path, sys.argv[1:]))
     output = Path(os.environ["GITHUB_OUTPUT"])
     if not hashes:
         with output.open("a") as stream:

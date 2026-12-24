@@ -121,7 +121,9 @@ and it is never minted on a fork pull request or a `pull_request_target` run.
 ### How the build is locked down
 
 CI merges the pull request head with the current `main` to build the candidate,
-and records and validates each `(volume, version)` target in its own job.
+and records and validates each `(volume, version)` target.
+Each target gets its own job until there are more than `record-jobs` of them (16 by default),
+then the jobs share them out.
 Only the `upload preview` job can write through its GitHub Actions OIDC token.
 It installs the pinned SDK and this template's helpers without checking out pull request code.
 

@@ -23,6 +23,11 @@ on:
         required: false
         type: string
         default: main
+      record-jobs:
+        description: Most jobs to record the books in. More books than this share jobs.
+        required: false
+        type: number
+        default: 16
       api-base-url:
         description: Bookshelf API base URL. Empty means the SDK's own default, which is production.
         required: false
@@ -112,7 +117,7 @@ jobs:
     needs: candidate
     runs-on: ubuntu-latest
     outputs:
-      targets: ${{ steps.targets.outputs.targets }}
+      batches: ${{ steps.targets.outputs.batches }}
     steps:
       - name: Check out feedstock
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -147,12 +152,13 @@ jobs:
         env:
           RECIPES: ${{ inputs.recipes }}
           VERSION: ${{ inputs.version }}
+          JOBS: ${{ inputs.record-jobs }}
         run: |
           set -euo pipefail
           uv sync --locked
           # shellcheck disable=SC2086 # RECIPES is a whitespace separated list
           uv run python .copier-bookshelf-dataset/actions/record-bundle/targets.py \
-            --output targets.json --version "${VERSION}" ${RECIPES}
+            --output targets.json --version "${VERSION}" --jobs "${JOBS}" ${RECIPES}
           cat targets.json
 
       - name: Upload the target list
@@ -164,7 +170,7 @@ jobs:
           overwrite: true
 
   record:
-    name: Record ${{ matrix.target.volume }} ${{ matrix.target.version }}
+    name: Record ${{ matrix.batch.name }}
     needs: [candidate, targets]
     runs-on: ubuntu-latest
     # Reads the recipe's `bookshelf://` inputs as the organisation that enrolled the repository.
@@ -177,7 +183,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(needs.targets.outputs.targets) }}
+        batch: ${{ fromJSON(needs.targets.outputs.batches) }}
     steps:
       - name: Check out feedstock
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -201,19 +207,18 @@ jobs:
           EXPECTED_TREE: ${{ needs.candidate.outputs.candidate-tree }}
         run: bash .copier-bookshelf-dataset/actions/record-bundle/candidate.sh
 
-      - name: Record and validate the bundle
+      - name: Record and validate the bundles
         uses: ./.copier-bookshelf-dataset/actions/record-bundle
         with:
           python-version: ${{ inputs.python-version }}
-          recipe: ${{ matrix.target.recipe }}
-          version: ${{ matrix.target.version }}
-          volume: ${{ matrix.target.volume }}
+          id: ${{ matrix.batch.id }}
+          targets: ${{ toJSON(matrix.batch.targets) }}
 
-      - name: Upload the bundle and its outcome
+      - name: Upload the bundles and their outcomes
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: bookshelf-bundle-${{ matrix.target.volume }}-${{ matrix.target.version }}
+          name: bookshelf-bundle-${{ matrix.batch.id }}
           path: bundle
           if-no-files-found: error
           overwrite: true
@@ -253,6 +258,7 @@ jobs:
         with:
           pattern: bookshelf-bundle-*
           path: outcomes
+          merge-multiple: true
 
       - name: Check every expected book was validated
         env:
@@ -303,6 +309,7 @@ jobs:
         with:
           pattern: bookshelf-bundle-*
           path: artifacts
+          merge-multiple: true
 
       - name: Resolve the upload inputs
         run: |

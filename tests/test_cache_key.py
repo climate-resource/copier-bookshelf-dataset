@@ -89,6 +89,14 @@ def test_main_reports_a_key_derived_from_the_declared_hashes(
     assert outputs == {"found": "true", "key": expected}
 
 
+def test_a_batch_keys_on_the_digests_of_all_its_recipes(tmp_path: Path) -> None:
+    """A batch may span volumes, each with a recipe of its own."""
+    one = write_recipe(tmp_path / "one", f"  sha256: {B_HASH}\n")
+    two = write_recipe(tmp_path / "two", f"  sha256: {A_HASH}\n  sha256: {B_HASH}\n")
+
+    assert CACHE_KEY.declared_hashes(one, two) == [A_HASH, B_HASH]
+
+
 def test_main_reports_no_key_when_nothing_is_declared(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
