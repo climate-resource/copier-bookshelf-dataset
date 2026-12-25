@@ -1,4 +1,4 @@
-"""Tests for the target list the CI matrix records one leg per entry of."""
+"""Tests for the target list and the batches the CI matrix records it in."""
 
 import importlib.util
 import json
@@ -70,6 +70,49 @@ def test_a_version_no_recipe_declares_is_rejected() -> None:
         TARGETS.collect_targets([(ONE, "example", ("v1",))], "v9")
 
 
+def many_targets(count: int) -> list[dict[str, str]]:
+    """Return a target per version of one volume."""
+    versions = tuple(f"v{number}" for number in range(count))
+    return TARGETS.collect_targets([(ONE, "example", versions)])
+
+
+def test_few_targets_get_a_job_each_named_after_the_book() -> None:
+    targets = many_targets(2)
+
+    assert TARGETS.batch_targets(targets, 16) == [
+        {"name": "example v0", "id": "example-v0", "targets": targets[:1]},
+        {"name": "example v1", "id": "example-v1", "targets": targets[1:]},
+    ]
+
+
+def test_many_targets_share_the_jobs_evenly_and_none_is_lost() -> None:
+    targets = many_targets(130)
+
+    batches = TARGETS.batch_targets(targets, 16)
+
+    assert len(batches) == 16
+    assert {len(batch["targets"]) for batch in batches} == {8, 9}
+    recorded = [target["version"] for batch in batches for target in batch["targets"]]
+    assert sorted(recorded) == sorted(target["version"] for target in targets)
+    assert len({batch["id"] for batch in batches}) == 16
+    assert batches[0]["name"] == "batch 1 of 16"
+
+
+def test_a_batch_keeps_its_id_until_its_books_change() -> None:
+    """The id keys the batch's cache of fetched inputs."""
+    before = TARGETS.batch_targets(many_targets(4), 2)
+
+    assert TARGETS.batch_targets(many_targets(4), 2) == before
+    after = TARGETS.batch_targets(many_targets(5), 2)
+    assert after[0]["id"] != before[0]["id"]
+    assert after[1]["id"] == before[1]["id"]
+
+
+def test_no_jobs_to_record_in_is_rejected() -> None:
+    with pytest.raises(ValueError, match="at least one record job"):
+        TARGETS.batch_targets(many_targets(1), 0)
+
+
 @pytest.fixture
 def sdk(monkeypatch: pytest.MonkeyPatch) -> dict[str, tuple[str, ...]]:
     """Stand in for the SDK's loader, which lives in a feedstock's environment."""
@@ -109,9 +152,10 @@ def test_main_writes_the_file_and_a_compact_step_output(
     assert lines[0] == "earlier=kept"
     assert len(lines) == 2
     name, value = lines[1].split("=", 1)
-    assert name == "targets"
-    assert json.loads(value) == json.loads(targets_file.read_text())
-    assert len(json.loads(value)) == 2
+    assert name == "batches"
+    recorded = [target for batch in json.loads(value) for target in batch["targets"]]
+    assert recorded == json.loads(targets_file.read_text())
+    assert len(recorded) == 2
 
 
 def test_main_exits_with_the_reason_on_an_empty_list(
