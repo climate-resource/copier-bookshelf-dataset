@@ -127,6 +127,15 @@ then the jobs share them out.
 Only the `upload preview` job can write through its GitHub Actions OIDC token.
 It installs the pinned SDK and this template's helpers without checking out pull request code.
 
+### Runners and artifacts
+
+A private feedstock runs its CI on our self-hosted `cr-small` runners.
+A public feedstock stays on GitHub-hosted runners, because its pull requests can come from anyone.
+The generated caller picks between them through the `runs-on` input, a JSON list of runner labels.
+
+Bundles expire from GitHub after 7 days.
+They only pass data between the jobs of one run, and private repositories pay for the storage.
+
 The reusable workflow lives under `.github/workflows`, with its composite action in `actions/record-bundle`.
 Generated callers pin it to the Copier ref used to generate the feedstock.
 

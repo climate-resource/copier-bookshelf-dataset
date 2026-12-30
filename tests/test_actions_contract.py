@@ -4,6 +4,7 @@ The workflows themselves are exercised by CI and actionlint,
 so these check only the properties a reviewer could miss in a diff.
 """
 
+import json
 from typing import Any
 
 import yaml
@@ -70,6 +71,23 @@ def test_every_artifact_upload_overwrites() -> None:
     for name, job in feedstock_ci()["jobs"].items():
         for step in steps_using(job, "actions/upload-artifact"):
             assert step["with"].get("overwrite") is True, name
+
+
+def test_every_artifact_expires_within_a_week() -> None:
+    """Only the same run reads the artifacts, and private storage is billed."""
+    for name, job in feedstock_ci()["jobs"].items():
+        for step in steps_using(job, "actions/upload-artifact"):
+            assert step["with"].get("retention-days") == 7, name
+
+
+def test_every_job_runs_where_the_caller_asks_and_defaults_to_hosted() -> None:
+    """A job left behind on a hosted runner is billed to every private feedstock."""
+    workflow = feedstock_ci()
+    runs_on = workflow[True]["workflow_call"]["inputs"]["runs-on"]
+
+    assert json.loads(runs_on["default"]) == ["ubuntu-latest"]
+    for name, job in workflow["jobs"].items():
+        assert job["runs-on"] == "${{ fromJSON(inputs.runs-on) }}", name
 
 
 def test_no_workflow_carries_a_publish_credential() -> None:

@@ -23,3 +23,5 @@ jobs:
         bookshelf.yaml
       main-ref: main
       api-base-url: ${{ vars.BOOKSHELF_API_URL }}
+      # Self-hosted runners must never run a public repository's pull requests.
+      runs-on: ${{ github.event.repository.private && '["cr-small", "eu"]' || '["ubuntu-latest"]' }}

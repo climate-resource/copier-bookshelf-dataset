@@ -49,6 +49,18 @@ def test_generated_workflows_parse(feedstock: Feedstock) -> None:
     assert workflow["jobs"]
 
 
+def test_only_a_private_feedstock_uses_self_hosted_runners(
+    feedstock: Feedstock,
+) -> None:
+    """A public repository's pull requests must not reach the self-hosted runners."""
+    workflow = yaml.safe_load(feedstock.read(".github/workflows/feedstock-ci.yaml"))
+
+    assert workflow["jobs"]["bookshelf"]["with"]["runs-on"] == (
+        "${{ github.event.repository.private"
+        """ && '["cr-small", "eu"]' || '["ubuntu-latest"]' }}"""
+    )
+
+
 def test_generated_pyproject_round_trips_the_name_and_description(
     feedstock: Feedstock,
 ) -> None:

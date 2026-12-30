@@ -33,6 +33,11 @@ on:
         required: false
         type: string
         default: ""
+      runs-on:
+        description: JSON list of runner labels for every job. Public feedstocks must stay on GitHub-hosted runners.
+        required: false
+        type: string
+        default: '["ubuntu-latest"]'
 
 permissions:
   contents: read
@@ -44,7 +49,7 @@ concurrency:
 jobs:
   candidate:
     name: Build the candidate
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     outputs:
       conflict: ${{ steps.candidate.outputs.conflict }}
       main-sha: ${{ steps.candidate.outputs.main-sha }}
@@ -111,11 +116,12 @@ jobs:
           path: candidate.json
           if-no-files-found: error
           overwrite: true
+          retention-days: 7
 
   targets:
     name: List the targets
     needs: candidate
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     outputs:
       batches: ${{ steps.targets.outputs.batches }}
     steps:
@@ -168,11 +174,12 @@ jobs:
           path: targets.json
           if-no-files-found: error
           overwrite: true
+          retention-days: 7
 
   record:
     name: Record ${{ matrix.batch.name }}
     needs: [candidate, targets]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     # Reads the recipe's `bookshelf://` inputs as the organisation that enrolled the repository.
     permissions:
       contents: read
@@ -222,12 +229,13 @@ jobs:
           path: bundle
           if-no-files-found: error
           overwrite: true
+          retention-days: 7
 
   candidate-outcome:
     name: candidate outcome
     if: always()
     needs: [candidate, targets, record]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     steps:
       - name: Check out matching feedstock action
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -282,7 +290,7 @@ jobs:
     name: upload preview
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: [candidate, targets, record]
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     permissions:
       contents: read
       id-token: write
@@ -375,3 +383,4 @@ jobs:
           path: preview.json
           if-no-files-found: error
           overwrite: true
+          retention-days: 7
