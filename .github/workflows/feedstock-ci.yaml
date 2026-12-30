@@ -34,7 +34,7 @@ on:
         type: string
         default: ""
       runs-on:
-        description: JSON list of runner labels for every job. Public feedstocks must stay on GitHub-hosted runners.
+        description: JSON list of runner labels for every job. Ignored unless the repository is private.
         required: false
         type: string
         default: '["ubuntu-latest"]'
@@ -49,7 +49,7 @@ concurrency:
 jobs:
   candidate:
     name: Build the candidate
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     outputs:
       conflict: ${{ steps.candidate.outputs.conflict }}
       main-sha: ${{ steps.candidate.outputs.main-sha }}
@@ -121,7 +121,7 @@ jobs:
   targets:
     name: List the targets
     needs: candidate
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     outputs:
       batches: ${{ steps.targets.outputs.batches }}
     steps:
@@ -179,7 +179,7 @@ jobs:
   record:
     name: Record ${{ matrix.batch.name }}
     needs: [candidate, targets]
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     # Reads the recipe's `bookshelf://` inputs as the organisation that enrolled the repository.
     permissions:
       contents: read
@@ -235,7 +235,7 @@ jobs:
     name: candidate outcome
     if: always()
     needs: [candidate, targets, record]
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     steps:
       - name: Check out matching feedstock action
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -254,11 +254,16 @@ jobs:
           path: candidate
 
       - name: Download the target list
+        id: target-list
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: bookshelf-targets
           path: targets
+
+      - name: Explain a missing target list
+        if: needs.targets.result == 'success' && steps.target-list.outcome == 'failure'
+        run: echo "::error::The target list is missing and may have expired. Re-run all jobs, not only the failed ones."
 
       - name: Download every outcome
         continue-on-error: true
@@ -290,7 +295,7 @@ jobs:
     name: upload preview
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: [candidate, targets, record]
-    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     permissions:
       contents: read
       id-token: write
@@ -305,11 +310,16 @@ jobs:
 
       # A job that never ran leaves nothing to download, which the next step reports.
       - name: Download the target list
+        id: target-list
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: bookshelf-targets
           path: artifacts
+
+      - name: Explain a missing target list
+        if: needs.targets.result == 'success' && steps.target-list.outcome == 'failure'
+        run: echo "::error::The target list is missing and may have expired. Re-run all jobs, not only the failed ones."
 
       - name: Download every bundle
         continue-on-error: true

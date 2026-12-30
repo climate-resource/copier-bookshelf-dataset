@@ -130,11 +130,14 @@ It installs the pinned SDK and this template's helpers without checking out pull
 ### Runners and artifacts
 
 A private feedstock runs its CI on our self-hosted `cr-small` runners.
-A public feedstock stays on GitHub-hosted runners, because its pull requests can come from anyone.
-The generated caller picks between them through the `runs-on` input, a JSON list of runner labels.
+The `runs-on` input, a JSON list of runner labels, changes which ones.
+A public feedstock always uses GitHub-hosted runners, because its pull requests can come from anyone.
+The workflow ignores `runs-on` there, but a pull request can replace the workflow call,
+so the organisation's runner group must also refuse public repositories.
 
-Bundles expire from GitHub after 7 days.
+Artifacts expire after 7 days.
 They only pass data between the jobs of one run, and private repositories pay for the storage.
+After that, use "Re-run all jobs", because re-running only the failed jobs finds nothing to download.
 
 The reusable workflow lives under `.github/workflows`, with its composite action in `actions/record-bundle`.
 Generated callers pin it to the Copier ref used to generate the feedstock.

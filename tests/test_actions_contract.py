@@ -80,14 +80,28 @@ def test_every_artifact_expires_within_a_week() -> None:
             assert step["with"].get("retention-days") == 7, name
 
 
-def test_every_job_runs_where_the_caller_asks_and_defaults_to_hosted() -> None:
-    """A job left behind on a hosted runner is billed to every private feedstock."""
+def test_only_a_private_repository_can_choose_its_runners() -> None:
+    """A public repository's pull requests must not reach the self-hosted runners."""
     workflow = feedstock_ci()
     runs_on = workflow[True]["workflow_call"]["inputs"]["runs-on"]
 
     assert json.loads(runs_on["default"]) == ["ubuntu-latest"]
     for name, job in workflow["jobs"].items():
-        assert job["runs-on"] == "${{ fromJSON(inputs.runs-on) }}", name
+        assert job["runs-on"] == (
+            "${{ fromJSON(github.event.repository.private && inputs.runs-on"
+            """ || '["ubuntu-latest"]') }}"""
+        ), name
+
+
+def test_a_missing_target_list_says_how_to_recover() -> None:
+    """Re-running only the failed jobs cannot bring back an expired artifact."""
+    for name in ("candidate-outcome", "preview"):
+        steps = {step["name"]: step for step in feedstock_ci()["jobs"][name]["steps"]}
+        explain = steps["Explain a missing target list"]
+
+        assert steps["Download the target list"]["id"] == "target-list"
+        assert "steps.target-list.outcome == 'failure'" in explain["if"]
+        assert "Re-run all jobs" in explain["run"]
 
 
 def test_no_workflow_carries_a_publish_credential() -> None:
