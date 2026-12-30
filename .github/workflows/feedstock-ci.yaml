@@ -49,7 +49,7 @@ concurrency:
 jobs:
   candidate:
     name: Build the candidate
-    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
+    runs-on: &runner ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
     outputs:
       conflict: ${{ steps.candidate.outputs.conflict }}
       main-sha: ${{ steps.candidate.outputs.main-sha }}
@@ -121,7 +121,7 @@ jobs:
   targets:
     name: List the targets
     needs: candidate
-    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
+    runs-on: *runner
     outputs:
       batches: ${{ steps.targets.outputs.batches }}
     steps:
@@ -179,7 +179,7 @@ jobs:
   record:
     name: Record ${{ matrix.batch.name }}
     needs: [candidate, targets]
-    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
+    runs-on: *runner
     # Reads the recipe's `bookshelf://` inputs as the organisation that enrolled the repository.
     permissions:
       contents: read
@@ -235,7 +235,7 @@ jobs:
     name: candidate outcome
     if: always()
     needs: [candidate, targets, record]
-    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
+    runs-on: *runner
     steps:
       - name: Check out matching feedstock action
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -261,7 +261,8 @@ jobs:
           name: bookshelf-targets
           path: targets
 
-      - name: Explain a missing target list
+      - &explain-missing-targets
+        name: Explain a missing target list
         if: needs.targets.result == 'success' && steps.target-list.outcome == 'failure'
         run: echo "::error::The target list is missing and may have expired. Re-run all jobs, not only the failed ones."
 
@@ -295,7 +296,7 @@ jobs:
     name: upload preview
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: [candidate, targets, record]
-    runs-on: ${{ fromJSON(github.event.repository.private && inputs.runs-on || '["ubuntu-latest"]') }}
+    runs-on: *runner
     permissions:
       contents: read
       id-token: write
@@ -317,9 +318,7 @@ jobs:
           name: bookshelf-targets
           path: artifacts
 
-      - name: Explain a missing target list
-        if: needs.targets.result == 'success' && steps.target-list.outcome == 'failure'
-        run: echo "::error::The target list is missing and may have expired. Re-run all jobs, not only the failed ones."
+      - *explain-missing-targets
 
       - name: Download every bundle
         continue-on-error: true

@@ -66,17 +66,11 @@ def test_every_job_loads_the_helpers_from_its_own_revision() -> None:
                 assert step["with"]["ref"] == "${{ job.workflow_sha }}", name
 
 
-def test_every_artifact_upload_overwrites() -> None:
-    """A re-run of a failed leg uploads under the name its first attempt used."""
+def test_every_artifact_upload_overwrites_and_expires() -> None:
+    """A re-run reuses the first attempt's names, and private storage is billed."""
     for name, job in feedstock_ci()["jobs"].items():
         for step in steps_using(job, "actions/upload-artifact"):
             assert step["with"].get("overwrite") is True, name
-
-
-def test_every_artifact_expires_within_a_week() -> None:
-    """Only the same run reads the artifacts, and private storage is billed."""
-    for name, job in feedstock_ci()["jobs"].items():
-        for step in steps_using(job, "actions/upload-artifact"):
             assert step["with"].get("retention-days") == 7, name
 
 
