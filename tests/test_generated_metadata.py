@@ -5,6 +5,7 @@ files has to parse and give the answer back unchanged.
 """
 
 import ast
+import json
 import re
 import tomllib
 
@@ -47,6 +48,16 @@ def test_generated_workflows_parse(feedstock: Feedstock) -> None:
     """The generated callers are valid YAML with the triggers they claim."""
     workflow = yaml.safe_load(feedstock.read(".github/workflows/feedstock-ci.yaml"))
     assert workflow["jobs"]
+
+
+def test_generated_caller_asks_for_the_self_hosted_runners(
+    feedstock: Feedstock,
+) -> None:
+    """The reusable workflow parses the labels as JSON."""
+    workflow = yaml.safe_load(feedstock.read(".github/workflows/feedstock-ci.yaml"))
+    labels = workflow["jobs"]["bookshelf"]["with"]["runs-on"]
+
+    assert json.loads(labels) == ["cr-small", "eu"]
 
 
 def test_generated_pyproject_round_trips_the_name_and_description(
