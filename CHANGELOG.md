@@ -21,6 +21,18 @@ from the examples given in that link.
 
 <!-- towncrier release notes start -->
 
+## copier-bookshelf-dataset v0.9.0 (2026-12-31)
+
+### Improvements
+
+- Feedstock CI now records more than 16 books in shared jobs, instead of starting a job for every book. The new `record-jobs` input changes the limit. ([#106](https://github.com/climate-resource/copier-bookshelf-dataset/pull/106))
+- Private feedstocks now run their CI on the self-hosted `cr-small` runners, which the new `runs-on` input controls. Public feedstocks stay on GitHub-hosted runners. CI artifacts now expire after 7 days instead of 90. ([#110](https://github.com/climate-resource/copier-bookshelf-dataset/pull/110))
+
+### Bug Fixes
+
+- Fixed Renovate configuration for generated feedstocks so self-hosted runners can check for updates without a GitHub Packages token. ([#103](https://github.com/climate-resource/copier-bookshelf-dataset/pull/103))
+
+
 ## copier-bookshelf-dataset v0.8.0 (2026-12-11)
 
 ### Features
