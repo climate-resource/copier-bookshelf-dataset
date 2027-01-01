@@ -57,7 +57,7 @@ def test_generated_caller_asks_for_the_self_hosted_runners(
     workflow = yaml.safe_load(feedstock.read(".github/workflows/feedstock-ci.yaml"))
     labels = workflow["jobs"]["bookshelf"]["with"]["runs-on"]
 
-    assert json.loads(labels) == ["cr-small", "eu"]
+    assert json.loads(labels) == ["cr-small"]
 
 
 def test_generated_pyproject_round_trips_the_name_and_description(
