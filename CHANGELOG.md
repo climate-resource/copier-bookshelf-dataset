@@ -21,6 +21,13 @@ from the examples given in that link.
 
 <!-- towncrier release notes start -->
 
+## copier-bookshelf-dataset v0.9.1 (2027-01-01)
+
+### Bug Fixes
+
+- Private feedstocks no longer pin their CI to the `eu` runners, so jobs can run on any `cr-small` runner. ([#111](https://github.com/climate-resource/copier-bookshelf-dataset/pull/111))
+
+
 ## copier-bookshelf-dataset v0.9.0 (2026-12-31)
 
 ### Improvements
